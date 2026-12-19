@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070B12" />
+  <meta name="description" content="TenSeat FX — Multi-asset web trading research & paper execution desk for G8 FX, XAU/USD, and BTC/USD with a 10-seat risk engine and 24 broker feeds." />
+  <title>Overview — TenSeat FX Website</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <!-- Sticky Website Top Navigation -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#/floor" class="brand" onclick="navigateTo('floor');return false;">
+          <img src="./icon-192.png" alt="TenSeat FX" class="brand-icon" />
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-title">TenSeat FX</span>
+              <span class="pill cyan">WEB DESK</span>
+            </div>
+            <div class="session-row">
+              <span class="pulse-dot" id="liveDot"></span>
+              <span class="mono muted" id="sessionLabel">LOADING LIVE FEEDS...</span>
+            </div>
+          </div>
+        </a>
+
+        <nav class="top-nav" aria-label="Website navigation">
+          <a href="#/floor" class="top-nav-link active" data-route="floor">Overview</a>
+          <a href="#/positions" class="top-nav-link" data-route="desk">Positions</a>
+          <a href="#/brokers" class="top-nav-link" data-route="brokers">Brokers (24)</a>
+          <a href="#/rules" class="top-nav-link" data-route="rules">Risk Rules</a>
+          <a href="#/journal" class="top-nav-link" data-route="journal">Journal</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="mode-switch" role="group" aria-label="Feed mode">
+            <button type="button" id="modePaperBtn" class="mode-btn active">PAPER</button>
+            <button type="button" id="modeRealBtn" class="mode-btn">REAL FEED</button>
+          </div>
+          <button id="wsStatusPill" class="nav-chip-btn" type="button">SPOT FEED</button>
+          <button id="brokerPillBtn" class="nav-chip-btn" type="button">IC Markets · 14ms</button>
+          <button id="installBtn" class="nav-chip-btn hidden" type="button" style="border-color:rgba(56,189,248,0.55);color:#38BDF8;">Install</button>
+          <button id="autoToggleBtn" class="header-cta" type="button">Start Auto</button>
+          <span class="pill crimson" id="riskStatusBadge">VETO ON</span>
+        </div>
+      </div>
+
+      <!-- Live Market Ticker Strip -->
+      <div class="ticker-bar">
+        <div class="ticker-inner" id="tickerStrip">
+          <span class="mono small muted">Connecting to ECB FX, XAU/USD &amp; BTC/USD spot feeds...</span>
+        </div>
+        <button type="button" class="mini-btn" id="refreshRatesBtn">Sync</button>
+      </div>
+    </header>
+
+    <!-- Main Scrolling Website Layout -->
+    <div class="site-container">
+      <main class="main-content">
+        <!-- PAGE: OVERVIEW / 10-SEAT FLOOR -->
+        <section id="page-floor" class="page-section active">
+          <div class="hero-card">
+            <div class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <div class="hero-top">
+                <div>
+                  <div class="eyebrow" id="equityLabel">PAPER DESK EQUITY</div>
+                  <div class="hero-equity" id="heroEquity">$100,000.00</div>
+                </div>
+                <div class="hero-right">
+                  <span class="pill emerald" id="liquidityBadge">PEAK LIQUIDITY</span>
+                  <div class="mono hero-pnl" id="heroUnrealized">+$0.00</div>
+                </div>
+              </div>
+              <div class="hero-metrics hero-metrics-5">
+                <div class="metric-tile"><span class="eyebrow">NET RETURN</span><strong class="mono emerald-text" id="metricReturn">0.00%</strong></div>
+                <div class="metric-tile"><span class="eyebrow">WIN RATE</span><strong class="mono emerald-text" id="metricWinRate">—</strong></div>
+                <div class="metric-tile"><span class="eyebrow">PROFIT FACTOR</span><strong class="mono cyan-text" id="metricProfitFactor">—</strong></div>
+                <div class="metric-tile"><span class="eyebrow">MAX DD</span><strong class="mono amber-text" id="metricMaxDd">0.00%</strong></div>
+                <div class="metric-tile"><span class="eyebrow">OPEN / VETO</span><strong class="mono"><span class="amber-text" id="metricOpen">0</span><span class="muted"> / </span><span class="crimson-text" id="metricVetoed">0</span></strong></div>
+              </div>
+              <div class="telemetry-bar mono">
+                <span id="perfFeedRate">TPS 0.0</span>
+                <span id="perfRenderMs">DOM 0.0ms</span>
+                <span id="perfFilled">FILLS 0</span>
+                <span id="perfServers">112 SRVS</span>
+                <span id="perfModeTag" class="cyan-text">HIGH-IQ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-strip" id="ruleStrip"></div>
+
+          <div id="verdictContainer"></div>
+
+          <div class="analytics-grid">
+            <div class="card elevated chart-card">
+              <div class="rule-head">
+                <div>
+                  <span class="eyebrow">COMPOUNDING EQUITY CURVE</span>
+                  <div class="mono small muted" id="equityCurveMeta">Start $100,000.00 · Peak $100,000.00</div>
+                </div>
+                <span class="pill emerald" id="equityCurveDelta">+0.00%</span>
+              </div>
+              <div id="equityChartWrap" class="chart-wrap"></div>
+            </div>
+
+            <div class="card elevated chart-card">
+              <div class="rule-head">
+                <div>
+                  <span class="eyebrow" id="symChartTitle">BTC/USD · EMA(5/13) &amp; RSI</span>
+                  <div class="mono small muted" id="symChartMeta">Loading confluence...</div>
+                </div>
+                <span class="pill cyan" id="symChartSignal">SCANNING</span>
+              </div>
+              <div id="symbolChartWrap" class="chart-wrap"></div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h1>The 10-Seat Trading Floor</h1>
+              <p class="muted small">Click any seat to inspect its live Forex, Gold, or Bitcoin risk &amp; signal gate</p>
+            </div>
+            <span class="pill cyan" id="floorEnginePill">READY</span>
+          </div>
+          <div class="seat-grid" id="seatGrid"></div>
+
+          <div class="card elevated">
+            <div class="rule-head">
+              <span class="eyebrow">LIVE EXECUTION &amp; VETO TAPE</span>
+              <a href="#/journal" class="mini-btn" onclick="navigateTo('journal');return false;">View Full Journal</a>
+            </div>
+            <div id="liveTapeList" class="tape-list"></div>
+          </div>
+        </section>
+
+        <!-- PAGE: POSITIONS & MARKETS -->
+        <section id="page-desk" class="page-section">
+          <div class="section-head">
+            <div>
+              <h1>Open Paper Book</h1>
+              <p class="muted small">GUARD (Seat 8) &amp; EXIT (Seat 9) enforce cost-cleared BE shields, 40% harvests, and FOK exits live</p>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="icon-btn warn-outline" id="closeAllBtn">Close All (FOK)</button>
+              <button type="button" class="icon-btn" id="toggleTicksBtn">Pause Ticks</button>
+            </div>
+          </div>
+          <div id="openPositionsList" class="stack"></div>
+
+          <div class="section-head spacer-top">
+            <div>
+              <h2>G8 FX + XAU/USD + BTC/USD Markets</h2>
+              <p class="muted small" id="feedSourceLabel">Live ECB + Gold + BTC Spot Anchor · Micro-Ticks</p>
+            </div>
+            <span class="pill emerald" id="feedBadge">LIVE ANCHOR</span>
+          </div>
+          <div id="watchlist" class="stack"></div>
+        </section>
+
+        <!-- PAGE: BROKERS & MT5 BRIDGE -->
+        <section id="page-brokers" class="page-section">
+          <div class="section-head">
+            <div>
+              <h1>24 Brokers &amp; MT5 Bridge</h1>
+              <p class="muted small" id="brokerCountMeta">110+ live and demo MT5, MT4, cTrader, FIX &amp; REST servers</p>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="chip active" id="srvDemoBtn">Paper / Demo</button>
+              <button type="button" class="chip" id="srvLiveBtn">Real Feed</button>
+            </div>
+          </div>
+          <div class="card elevated">
+            <div class="rule-head">
+              <div>
+                <span class="eyebrow">MT5 LIVE WEBSOCKET BRIDGE (READ-ONLY)</span>
+                <p class="muted small" id="mt5WsStatusMsg">Run bridge/mt5_bridge_server.py beside your MT5 terminal and enter ws:// or wss:// URL</p>
+              </div>
+              <span class="pill cyan" id="mt5WsBadge">DISCONNECTED</span>
+            </div>
+            <div class="ws-connect-row">
+              <input type="url" id="mt5WsUrlInput" class="search-input" placeholder="ws://127.0.0.1:8765 or wss://..." />
+              <button type="button" class="primary-btn compact-btn" id="mt5WsConnectBtn">Connect WS</button>
+              <button type="button" class="ghost-btn compact-btn" id="mt5WsDisconnectBtn">Disconnect</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="search" id="brokerSearch" class="search-input" placeholder="Search broker, LD4 / NY4 / TY3, server name..." />
+            <div class="pair-chips" id="platformChips"></div>
+          </div>
+          <div id="brokerGrid" class="broker-grid"></div>
+        </section>
+
+        <!-- PAGE: RISK RULES -->
+        <section id="page-rules" class="page-section">
+          <div class="section-head">
+            <div>
+              <h1>Deterministic Risk Engine Rules</h1>
+              <p class="muted small">Seat 3 (RISK) overrides every AI approval whenever a threshold is breached</p>
+            </div>
+          </div>
+
+          <div class="card elevated">
+            <div class="rule-head">
+              <span class="eyebrow">PAPER CAPITAL PRESET (AUTO-LOT TEST)</span>
+              <span class="pill cyan" id="rulesBalPill">BAL $100,000.00</span>
+            </div>
+            <p class="muted small">Simulate compounding from $10 upward using 0.01 MT5 micro-lot steps (1:500 leverage).</p>
+            <div class="preset-row">
+              <button type="button" class="chip" onclick="setCapitalPreset(10)">$10</button>
+              <button type="button" class="chip" onclick="setCapitalPreset(50)">$50</button>
+              <button type="button" class="chip" onclick="setCapitalPreset(500)">$500</button>
+              <button type="button" class="chip" onclick="setCapitalPreset(100000)">$100,000</button>
+            </div>
+          </div>
+
+          <div class="card elevated veto-toggle-card">
+            <div>
+              <strong>Seat 3 · RISK Veto Authority</strong>
+              <p class="muted small" id="vetoToggleHint">Hard instant-kill gate is armed</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="riskVetoToggle" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+
+          <div class="rules-grid">
+            <div class="card elevated">
+              <div class="rule-head"><span class="pill crimson">RULE 01 · KILL</span><span class="muted small">Spread &amp; Exposure</span></div>
+              <div class="control-row"><label for="maxSpreadAtr">Max Spread / ATR</label><span class="mono crimson-text" id="maxSpreadAtrVal">12%</span></div>
+              <input type="range" id="maxSpreadAtr" min="4" max="25" step="1" value="12" />
+              <div class="control-row"><label for="maxExposure">Max Single-CCY Exp</label><span class="mono crimson-text" id="maxExposureVal">22%</span></div>
+              <input type="range" id="maxExposure" min="10" max="40" step="1" value="22" />
+              <div class="control-row"><label for="maxSpreadPips">Max Rollover Spread</label><span class="mono crimson-text" id="maxSpreadPipsVal">2.5p</span></div>
+              <input type="range" id="maxSpreadPips" min="1" max="5" step="0.5" value="2.5" />
+            </div>
+
+            <div class="card elevated">
+              <div class="rule-head"><span class="pill amber">RULE 02 · ON FILL</span><span class="muted small">Hard Stop Lock</span></div>
+              <div class="control-row"><label for="riskPct">Equity Risk / Trade</label><span class="mono amber-text" id="riskPctVal">1.50%</span></div>
+              <input type="range" id="riskPct" min="0.5" max="5" step="0.25" value="1.5" />
+              <div class="control-row"><label for="maxStopPips">Max FX Stop Distance</label><span class="mono amber-text" id="maxStopPipsVal">28p</span></div>
+              <input type="range" id="maxStopPips" min="10" max="60" step="1" value="28" />
+            </div>
+
+            <div class="card elevated">
+              <div class="rule-head"><span class="pill emerald">RULE 03 · HARVEST &amp; FOK</span><span class="muted small">4-Stage Exit</span></div>
+              <div class="control-row"><label for="targetR">Max Top TP Target</label><span class="mono emerald-text" id="targetRVal">+2.0R</span></div>
+              <input type="range" id="targetR" min="1.5" max="4" step="0.25" value="2" />
+              <div class="control-row"><label for="trailPct">Peak Trail Cushion</label><span class="mono emerald-text" id="trailPctVal">14%</span></div>
+              <input type="range" id="trailPct" min="8" max="30" step="1" value="14" />
+            </div>
+          </div>
+
+          <button type="button" id="resetAccountBtn" class="ghost-btn full">Reset Paper Account ($100,000)</button>
+        </section>
+
+        <!-- PAGE: AUDIT JOURNAL -->
+        <section id="page-journal" class="page-section">
+          <div class="section-head">
+            <div>
+              <h1>Seat 10 · Audit Journal</h1>
+              <p class="muted small">Every fill, partial profit harvest, hard stop, staged ticket, and vetoed setup</p>
+            </div>
+          </div>
+          <div class="kpi-row-4">
+            <div class="card kpi"><span class="eyebrow">WIN RATE</span><strong class="mono emerald-text" id="kpiWinRate">—</strong></div>
+            <div class="card kpi"><span class="eyebrow">PROFIT FACTOR</span><strong class="mono cyan-text" id="kpiProfitFactor">—</strong></div>
+            <div class="card kpi"><span class="eyebrow">AVG W / L</span><strong class="mono amber-text" id="kpiAvgWL">—</strong></div>
+            <div class="card kpi"><span class="eyebrow">REALIZED</span><strong class="mono emerald-text" id="kpiRealized">+$0.00</strong></div>
+          </div>
+          <div class="pair-chips" id="journalFilters"></div>
+          <div id="journalList" class="stack"></div>
+        </section>
+      </main>
+
+      <!-- Sticky Right Sidebar: Order Ticket & Continuous Loop -->
+      <aside class="site-sidebar">
+        <div class="card elevated ticket-card">
+          <div class="rule-head">
+            <span class="eyebrow">EXECUTION TICKET</span>
+            <span class="pill cyan" id="ticketModePill">PAPER SIM</span>
+          </div>
+          <div class="pair-chips" id="pairChips"></div>
+          <div class="ticket-price-box">
+            <div class="mono big-price" id="selectedPrice">—</div>
+            <div class="mono small muted" id="selectedMeta">—</div>
+          </div>
+          <div class="dir-group three">
+            <button type="button" class="dir-btn active" data-dir="AUTO" id="dirAutoBtn">AUTO</button>
+            <button type="button" class="dir-btn buy" data-dir="LONG">BUY</button>
+            <button type="button" class="dir-btn sell" data-dir="SHORT">SELL</button>
+          </div>
+          <div class="dir-group">
+            <button type="button" class="chip" id="iqFastBtn">FAST</button>
+            <button type="button" class="chip active" id="iqHighBtn">HIGH-IQ</button>
+          </div>
+          <button type="button" id="runAuditBtn" class="primary-btn">RUN 10-SEAT AUDIT</button>
+          <p class="muted small" id="modeNotice">Paper mode executes simulated fills with Rule 02 hard SL and Rule 03 trailing exits.</p>
+        </div>
+
+        <div class="card elevated" id="continuousCard">
+          <div class="rule-head">
+            <span class="eyebrow">CONTINUOUS ENGINE</span>
+            <span class="pill cyan" id="autoStatusPill">STOPPED</span>
+          </div>
+          <p class="muted small" id="autoStatusText">Stopped — press Start Auto to run the 10-seat engine</p>
+          <div class="loop-counts mono">
+            <span class="emerald-text" id="autoPassCount">PASS 0</span>
+            <span class="crimson-text" id="autoVetoCount">VETO 0</span>
+          </div>
+          <div class="dir-group">
+            <button type="button" id="autoStartBtn" class="primary-btn compact-btn">START</button>
+            <button type="button" id="autoStopBtn" class="btn-crimson compact-btn" disabled>STOP</button>
+          </div>
+        </div>
+
+        <div class="card active-broker-card">
+          <span class="eyebrow">ROUTED BROKER / SERVER</span>
+          <strong id="rightBrokerName">IC Markets</strong>
+          <span class="mono small emerald-text" id="rightServerName">ICMarketsSC-Demo</span>
+          <span class="muted small" id="rightBrokerMeta">LD4 / NY4 · 14ms · MT5, MT4, cTrader</span>
+          <a href="#/brokers" class="ghost-btn text-center" onclick="navigateTo('brokers');return false;">Switch Broker / Server</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Website Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>TenSeat FX Website</strong>
+          <p class="muted small">Paper simulation &amp; market research desk only. No real-money execution is performed inside the browser.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#/floor">Overview</a>
+          <a href="#/positions">Positions</a>
+          <a href="#/brokers">Brokers</a>
+          <a href="#/rules">Risk Rules</a>
+          <a href="#/journal">Journal</a>
+          <button type="button" class="mini-btn" id="copySiteUrlBtn">Copy Website URL</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="seatModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="seatModalClose"></div>
+    <div class="modal-card" id="seatModalBody"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

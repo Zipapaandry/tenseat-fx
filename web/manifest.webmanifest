@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "TenSeat FX",
+  "short_name": "TenSeat FX",
+  "description": "Multi-asset web trading research & paper execution desk for G8 FX, XAU/USD, and BTC/USD.",
+  "start_url": "./index.html#/floor",
+  "display": "standalone",
+  "background_color": "#070B12",
+  "theme_color": "#070B12",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

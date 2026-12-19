@@ -1,0 +1,6 @@
+{
+  "name": "TenSeat FX",
+  "description": "Paper forex trading floor simulator with a 10-agent AI desk, strict RISK veto engine, live spot rates, trailing exits, and audit journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
